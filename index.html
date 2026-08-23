@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CalcMaster - World's All-In-One Professional Calculator Platform</title>
+  <meta name="description" content="Free, 100% accurate online calculators for Finance, Math, Health, Fitness, Construction, and Unit Conversions with live instant calculations and interactive charts." />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Lucide Icons & Chart.js -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(226, 232, 240, 0.8);
+    }
+    .dark .glass-card {
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(51, 65, 85, 0.8);
+    }
+    /* Hide number input spinners */
+    input[type=number]::-webkit-inner-spin-button, 
+    input[type=number]::-webkit-outer-spin-button { 
+      -webkit-appearance: none; 
+      margin: 0; 
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col antialiased transition-colors duration-200">
+
+  <!-- Sticky Header -->
+  <header class="sticky top-0 z-50 glass-card border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <a href="#" onclick="showHome()" class="flex items-center gap-2.5 group">
+        <div class="w-10 h-10 rounded-xl bg-brand-600 flex items-center justify-center text-white shadow-lg shadow-brand-500/30 group-hover:scale-105 transition-transform">
+          <i data-lucide="calculator" class="w-5 h-5"></i>
+        </div>
+        <span class="text-xl font-extrabold tracking-tight bg-gradient-to-r from-brand-600 to-indigo-800 bg-clip-text text-transparent dark:from-brand-400 dark:to-indigo-200">CalcMaster</span>
+      </a>
+
+      <!-- Global Search -->
+      <div class="relative flex-1 max-w-md hidden sm:block">
+        <i data-lucide="search" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+        <input 
+          type="text" 
+          id="globalSearch" 
+          placeholder="Search any calculator (EMI, BMI, SIP, GST, Age...)" 
+          class="w-full pl-10 pr-4 py-2 bg-slate-100 dark:bg-slate-900 border border-transparent focus:border-brand-500 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 transition-all"
+          oninput="handleSearch(this.value)"
+        />
+        <div id="searchResults" class="absolute top-full left-0 right-0 mt-2 bg-white dark:bg-slate-900 rounded-xl shadow-xl border border-slate-200 dark:border-slate-800 overflow-hidden hidden z-50 max-h-80 overflow-y-auto"></div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <button onclick="toggleDarkMode()" class="p-2.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" title="Toggle Theme">
+          <i data-lucide="moon" class="w-5 h-5 dark:hidden"></i>
+          <i data-lucide="sun" class="w-5 h-5 hidden dark:block"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Wrapper -->
+  <main class="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
+    
+    <!-- LANDING PAGE VIEW -->
+    <div id="homeView" class="space-y-12">
+      <!-- Hero Section -->
+      <div class="text-center py-10 sm:py-16 relative">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-50 dark:bg-brand-950/60 border border-brand-200 dark:border-brand-800/50 text-brand-600 dark:text-brand-400 text-xs font-semibold uppercase tracking-wider mb-6">
+          <i data-lucide="zap" class="w-3.5 h-3.5"></i> 100% Client-Side • Ultra Accurate • Live Calculations
+        </div>
+        <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight text-slate-900 dark:text-white max-w-3xl mx-auto leading-tight">
+          Every Calculation on Earth, <span class="bg-gradient-to-r from-brand-600 to-indigo-500 bg-clip-text text-transparent">In One Place.</span>
+        </h1>
+        <p class="mt-4 text-base sm:text-lg text-slate-600 dark:text-slate-400 max-w-2xl mx-auto">
+          Business-grade financial calculators, scientific math tools, health metrics, and conversion utilities built with real-world precision formulas.
+        </p>
+      </div>
+
+      <!-- Categories & Grid -->
+      <div class="space-y-8">
+        <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
+          <h2 class="text-2xl font-bold tracking-tight">Explore Categories</h2>
+          <div id="categoryFilter" class="flex gap-2 overflow-x-auto pb-2 text-sm">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+
+        <div id="calculatorCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </div>
+
+    <!-- CALCULATOR DETAILS VIEW -->
+    <div id="calculatorView" class="hidden space-y-6">
+      <div class="flex items-center justify-between">
+        <button onclick="showHome()" class="inline-flex items-center gap-2 text-sm font-semibold text-brand-600 dark:text-brand-400 hover:text-brand-700 transition">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i> Back to All Calculators
+        </button>
+        <div class="flex items-center gap-2">
+          <button onclick="resetCalculator()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset
+          </button>
+          <button onclick="copyShareLink()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-brand-50 dark:bg-brand-950/60 text-brand-600 dark:text-brand-400 text-xs font-semibold hover:bg-brand-100">
+            <i data-lucide="share-2" class="w-3.5 h-3.5"></i> Share
+          </button>
+        </div>
+      </div>
+
+      <!-- Main Layout: Inputs Left, Results Right -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <!-- Input Form Section -->
+        <div class="lg:col-span-6 space-y-6">
+          <div class="glass-card rounded-2xl p-6 sm:p-8 shadow-sm">
+            <div class="flex items-center gap-3 mb-6">
+              <div id="calcIconWrap" class="w-12 h-12 rounded-xl bg-brand-50 dark:bg-brand-950 flex items-center justify-center text-brand-600 dark:text-brand-400">
+                <i id="calcIcon" data-lucide="calculator" class="w-6 h-6"></i>
+              </div>
+              <div>
+                <h1 id="calcTitle" class="text-xl font-bold text-slate-900 dark:text-white">EMI Calculator</h1>
+                <p id="calcCategoryBadge" class="text-xs text-slate-500 dark:text-slate-400 uppercase font-semibold tracking-wider">Finance</p>
+              </div>
+            </div>
+
+            <!-- Dynamic Input Form -->
+            <div id="calcInputsContainer" class="space-y-4"></div>
+          </div>
+        </div>
+
+        <!-- Result Card Section -->
+        <div class="lg:col-span-6 space-y-6">
+          <div class="glass-card rounded-2xl p-6 sm:p-8 shadow-sm bg-gradient-to-br from-white to-slate-50 dark:from-slate-900 dark:to-slate-950 border border-slate-200 dark:border-slate-800">
+            <h3 class="text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Calculation Result</h3>
+            
+            <div id="primaryResultDisplay" class="py-4 border-b border-slate-200 dark:border-slate-800">
+              <span class="text-xs text-slate-500 uppercase font-semibold">Monthly Payment</span>
+              <div id="mainOutputValue" class="text-4xl sm:text-5xl font-extrabold text-brand-600 dark:text-brand-400 mt-1 tracking-tight">₹0</div>
+            </div>
+
+            <!-- Detailed Breakdowns -->
+            <div id="breakdownContainer" class="py-4 grid grid-cols-2 gap-4 text-sm border-b border-slate-200 dark:border-slate-800"></div>
+
+            <!-- Visual Chart -->
+            <div id="chartWrapper" class="pt-4 flex flex-col items-center justify-center">
+              <div class="w-full max-w-[260px] h-[220px]">
+                <canvas id="calcChart"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SEO / Formula & How it Works Section -->
+      <div class="glass-card rounded-2xl p-6 sm:p-8 mt-8 border border-slate-200 dark:border-slate-800">
+        <h3 class="text-lg font-bold mb-3 flex items-center gap-2">
+          <i data-lucide="book-open" class="w-5 h-5 text-brand-600"></i> How it Works & Formulas
+        </h3>
+        <div id="calcExplanation" class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed space-y-2"></div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="mt-auto border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 py-8 text-center text-xs text-slate-500">
+    <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <p>© 2026 CalcMaster Hub. 100% Client-side accurate financial and engineering calculation tools.</p>
+      <div class="flex gap-6 font-medium">
+        <a href="#" class="hover:text-brand-600">Privacy Policy</a>
+        <a href="#" class="hover:text-brand-600">Terms of Use</a>
+        <a href="#" class="hover:text-brand-600">Formulas & API</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- CORE LOGIC JAVASCRIPT -->
+  <script>
+    // Pure Mathematical Engines
+    const Calculations = {
+      // 1. EMI Calculator (Standard Banking Formula)
+      emi: (p, r, n) => {
+        if (!p || !r || !n || p <= 0 || r <= 0 || n <= 0) return null;
+        const monthlyRate = r / (12 * 100);
+        const emi = (p * monthlyRate * Math.pow(1 + monthlyRate, n)) / (Math.pow(1 + monthlyRate, n) - 1);
+        const totalPayment = emi * n;
+        const totalInterest = totalPayment - p;
+        return {
+          main: Math.round(emi),
+          breakdown: [
+            { label: 'Principal Amount', value: '₹' + p.toLocaleString('en-IN') },
+            { label: 'Total Interest', value: '₹' + Math.round(totalInterest).toLocaleString('en-IN') },
+            { label: 'Total Payable', value: '₹' + Math.round(totalPayment).toLocaleString('en-IN') }
+          ],
+          chart: { labels: ['Principal Loan', 'Total Interest'], data: [p, Math.round(totalInterest)] }
+        };
+      },
+
+      // 2. SIP Calculator (Indian Mutual Funds)
+      sip: (m, r, y) => {
+        if (!m || !r || !y || m <= 0 || r <= 0 || y <= 0) return null;
+        const i = r / (12 * 100);
+        const n = y * 12;
+        const maturity = m * ((Math.pow(1 + i, n) - 1) / i) * (1 + i);
+        const invested = m * n;
+        const wealthGain = maturity - invested;
+        return {
+          main: Math.round(maturity),
+          breakdown: [
+            { label: 'Invested Amount', value: '₹' + Math.round(invested).toLocaleString('en-IN') },
+            { label: 'Est. Wealth Returns', value: '₹' + Math.round(wealthGain).toLocaleString('en-IN') },
+            { label: 'Total Value', value: '₹' + Math.round(maturity).toLocaleString('en-IN') }
+          ],
+          chart: { labels: ['Total Invested', 'Est. Returns'], data: [Math.round(invested), Math.round(wealthGain)] }
+        };
+      },
+
+      // 3. GST Calculator (Reverse & Forward)
+      gst: (amount, rate, isInclusive) => {
+        if (!amount || !rate || amount <= 0 || rate <= 0) return null;
+        let baseAmount, gstAmount, totalAmount;
+        if (isInclusive === 'true' || isInclusive === true) {
+          baseAmount = (amount * 100) / (100 + rate);
+          gstAmount = amount - baseAmount;
+          totalAmount = amount;
+        } else {
+          baseAmount = amount;
+          gstAmount = (amount * rate) / 100;
+          totalAmount = amount + gstAmount;
+        }
+        const cgst = gstAmount / 2;
+        const sgst = gstAmount / 2;
+        return {
+          main: Math.round(totalAmount),
+          breakdown: [
+            { label: 'Net Base Price', value: '₹' + baseAmount.toFixed(2) },
+            { label: 'CGST (' + (rate/2) + '%)', value: '₹' + cgst.toFixed(2) },
+            { label: 'SGST (' + (rate/2) + '%)', value: '₹' + sgst.toFixed(2) },
+            { label: 'Total GST Amount', value: '₹' + gstAmount.toFixed(2) }
+          ],
+          chart: { labels: ['Base Price', 'GST Tax'], data: [Math.round(baseAmount), Math.round(gstAmount)] }
+        };
+      },
+
+      // 4. BMI & Body Health
+      bmi: (weight, heightCm) => {
+        if (!weight || !heightCm || weight <= 0 || heightCm <= 0) return null;
+        const heightM = heightCm / 100;
+        const bmi = weight / (heightM * heightM);
+        let category = 'Normal';
+        if (bmi < 18.5) category = 'Underweight';
+        else if (bmi >= 25 && bmi < 29.9) category = 'Overweight';
+        else if (bmi >= 30) category = 'Obese';
+        return {
+          main: bmi.toFixed(1),
+          breakdown: [
+            { label: 'Status Category', value: category },
+            { label: 'Healthy Weight Range', value: (18.5 * heightM * heightM).toFixed(1) + ' - ' + (24.9 * heightM * heightM).toFixed(1) + ' kg' }
+          ],
+          chart: null
+        };
+      },
+
+      // 5. Age & Date Calculation
+      age: (dobString) => {
+        if (!dobString) return null;
+        const dob = new Date(dobString);
+        const today = new Date();
+        if (isNaN(dob.getTime()) || dob > today) return null;
+
+        let years = today.getFullYear() - dob.getFullYear();
+        let months = today.getMonth() - dob.getMonth();
+        let days = today.getDate() - dob.getDate();
+
+        if (days < 0) {
+          months--;
+          const prevMonth = new Date(today.getFullYear(), today.getMonth(), 0);
+          days += prevMonth.getDate();
+        }
+        if (months < 0) {
+          years--;
+          months += 12;
+        }
+
+        const diffTime = Math.abs(today - dob);
+        const totalDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+        const totalHours = Math.floor(diffTime / (1000 * 60 * 60));
+
+        return {
+          main: `${years} Years`,
+          breakdown: [
+            { label: 'Detailed Age', value: `${years} yrs, ${months} mos, ${days} days` },
+            { label: 'Total Days Lived', value: totalDays.toLocaleString() + ' Days' },
+            { label: 'Total Hours Lived', value: totalHours.toLocaleString() + ' Hours' }
+          ],
+          chart: null
+        };
+      },
+
+      // 6. Simple & Compound Interest
+      interest: (p, r, t, type) => {
+        if (!p || !r || !t || p <= 0 || r <= 0 || t <= 0) return null;
+        let interest = 0, total = 0;
+        if (type === 'compound') {
+          total = p * Math.pow((1 + r / 100), t);
+          interest = total - p;
+        } else {
+          interest = (p * r * t) / 100;
+          total = p + interest;
+        }
+        return {
+          main: Math.round(total),
+          breakdown: [
+            { label: 'Principal', value: '₹' + p.toLocaleString('en-IN') },
+            { label: 'Calculated Interest', value: '₹' + Math.round(interest).toLocaleString('en-IN') },
+            { label: 'Final Total Amount', value: '₹' + Math.round(total).toLocaleString('en-IN') }
+          ],
+          chart: { labels: ['Principal', 'Interest Earned'], data: [p, Math.round(interest)] }
+        };
+      },
+
+      // 7. Unit Converter (Live Length/Weight/Area)
+      convertUnit: (val, type, from, to) => {
+        if (val === '' || isNaN(val)) return null;
+        const conversions = {
+          length: { m: 1, km: 1000, cm: 0.01, mm: 0.001, ft: 0.3048, inch: 0.0254, yard: 0.9144 },
+          weight: { kg: 1, g: 0.001, mg: 0.000001, lb: 0.453592, oz: 0.0283495, ton: 1000 },
+          area: { sqft: 1, sqm: 10.7639, sqyd: 9, acre: 43560, hectare: 107639 }
+        };
+        const rates = conversions[type];
+        if (!rates || !rates[from] || !rates[to]) return null;
+        const inBase = val * rates[from];
+        const res = inBase / rates[to];
+        return {
+          main: res < 0.0001 ? res.toExponential(4) : parseFloat(res.toFixed(4)),
+          breakdown: [
+            { label: 'Converted From', value: `${val} ${from}` },
+            { label: 'Converted To', value: `${parseFloat(res.toFixed(4))} ${to}` }
+          ],
+          chart: null
+        };
+      },
+
+      // 8. Construction Concrete & Brick Estimator
+      concrete: (len, wid, thk, ratio) => {
+        if (!len || !wid || !thk || len <= 0 || wid <= 0 || thk <= 0) return null;
+        const volumeWet = (len * wid * (thk / 12)) * 0.0283168; // in Cu.m
+        const volumeDry = volumeWet * 1.54; // Dry volume constant
+        // Standard ratio 1:2:4 = 7 parts
+        const cementBags = (volumeDry * (1 / 7) * 1440) / 50; // 50kg bag
+        const sandTon = (volumeDry * (2 / 7) * 1600) / 1000;
+        const aggregateTon = (volumeDry * (4 / 7) * 1500) / 1000;
+        return {
+          main: cementBags.toFixed(1) + ' Bags',
+          breakdown: [
+            { label: 'Cement Required', value: Math.ceil(cementBags) + ' Bags (50kg)' },
+            { label: 'Sand Estimated', value: sandTon.toFixed(2) + ' Tons' },
+            { label: 'Aggregate Estimated', value: aggregateTon.toFixed(2) + ' Tons' },
+            { label: 'Wet Concrete Volume', value: volumeWet.toFixed(2) + ' Cu.m' }
+          ],
+          chart: { labels: ['Cement (Bags)', 'Sand (Tons)', 'Aggregate (Tons)'], data: [Math.ceil(cementBags), Math.ceil(sandTon), Math.ceil(aggregateTon)] }
+        };
+      }
+    };
+
+    // Directory of all calculators
+    const calculators = [
+      {
+        id: 'emi',
+        category: 'Finance',
+        title: 'Home / Car Loan EMI',
+        icon: 'landmark',
+        desc: 'Calculate precise monthly installments, interest breakdown and amortisation chart.',
+        inputs: [
+          { id: 'p', label: 'Loan Amount (₹)', type: 'number', default: 1000000, step: 10000 },
+          { id: 'r', label: 'Annual Interest Rate (%)', type: 'number', default: 8.5, step: 0.1 },
+          { id: 'n', label: 'Loan Tenure (Months)', type: 'number', default: 120, step: 1 }
+        ],
+        formulaText: 'EMI = [P x R x (1+R)^N] / [(1+R)^N - 1], where R is monthly interest and N is total months.',
+        exec: (vals) => Calculations.emi(Number(vals.p), Number(vals.r), Number(vals.n))
+      },
+      {
+        id: 'sip',
+        category: 'Finance',
+        title: 'SIP & Mutual Fund',
+        icon: 'trending-up',
+        desc: 'Simulate long term wealth growth and maturity corpus on monthly SIP investments.',
+        inputs: [
+          { id: 'm', label: 'Monthly Investment (₹)', type: 'number', default: 5000, step: 500 },
+          { id: 'r', label: 'Expected Annual Return (%)', type: 'number', default: 12, step: 0.5 },
+          { id: 'y', label: 'Time Period (Years)', type: 'number', default: 10, step: 1 }
+        ],
+        formulaText: 'M = P x ({[1 + i]^n - 1} / i) x (1 + i), where i is monthly rate and n is total months.',
+        exec: (vals) => Calculations.sip(Number(vals.m), Number(vals.r), Number(vals.y))
+      },
+      {
+        id: 'gst',
+        category: 'Finance',
+        title: 'GST Calculator',
+        icon: 'receipt',
+        desc: 'Compute CGST, SGST and Net Amount for inclusive and exclusive tax rates.',
+        inputs: [
+          { id: 'amount', label: 'Amount (₹)', type: 'number', default: 10000, step: 100 },
+          { id: 'rate', label: 'GST Slab Rate (%)', type: 'select', default: 18, options: [3, 5, 12, 18, 28] },
+          { id: 'inclusive', label: 'Tax Mode', type: 'select', default: 'false', options: [{ label: 'GST Exclusive (+)', val: 'false' }, { label: 'GST Inclusive (-)', val: 'true' }] }
+        ],
+        formulaText: 'Exclusive GST: (Amount x Rate) / 100. Inclusive GST: Amount - (Amount x 100 / (100 + Rate)).',
+        exec: (vals) => Calculations.gst(Number(vals.amount), Number(vals.rate), vals.inclusive)
+      },
+      {
+        id: 'interest',
+        category: 'Finance',
+        title: 'Simple & Compound Interest',
+        icon: 'percent',
+        desc: 'Calculate annual returns and compounded growth rates for deposits.',
+        inputs: [
+          { id: 'p', label: 'Principal Amount (₹)', type: 'number', default: 50000, step: 1000 },
+          { id: 'r', label: 'Rate of Interest (%)', type: 'number', default: 7.5, step: 0.1 },
+          { id: 't', label: 'Time Period (Years)', type: 'number', default: 5, step: 1 },
+          { id: 'type', label: 'Interest Type', type: 'select', default: 'compound', options: [{ label: 'Compound Interest', val: 'compound' }, { label: 'Simple Interest', val: 'simple' }] }
+        ],
+        formulaText: 'SI = (P x R x T)/100 | CI = P x (1 + R/100)^T - P',
+        exec: (vals) => Calculations.interest(Number(vals.p), Number(vals.r), Number(vals.t), vals.type)
+      },
+      {
+        id: 'bmi',
+        category: 'Health',
+        title: 'BMI & Body Fat',
+        icon: 'heart-pulse',
+        desc: 'Check Body Mass Index category, healthy weight targets and body status.',
+        inputs: [
+          { id: 'weight', label: 'Weight (kg)', type: 'number', default: 68, step: 0.5 },
+          { id: 'height', label: 'Height (cm)', type: 'number', default: 172, step: 1 }
+        ],
+        formulaText: 'BMI = Weight (kg) / [Height (m)]^2. Normal range is 18.5 - 24.9.',
+        exec: (vals) => Calculations.bmi(Number(vals.weight), Number(vals.height))
+      },
+      {
+        id: 'age',
+        category: 'Daily',
+        title: 'Age & Date Precision',
+        icon: 'calendar',
+        desc: 'Accurate chronological age in years, months, days, and total hours lived.',
+        inputs: [
+          { id: 'dob', label: 'Date of Birth', type: 'date', default: '1995-05-15' }
+        ],
+        formulaText: 'Calculates the dynamic difference between current UTC timestamp and given date of birth.',
+        exec: (vals) => Calculations.age(vals.dob)
+      },
+      {
+        id: 'unit_length',
+        category: 'Units',
+        title: 'Length & Distance',
+        icon: 'ruler',
+        desc: 'Instant bidirectional converter for Feet, Meters, Inches, Yards, and Kilometers.',
+        inputs: [
+          { id: 'val', label: 'Value to Convert', type: 'number', default: 100, step: 1 },
+          { id: 'from', label: 'From Unit', type: 'select', default: 'm', options: [{label:'Meters (m)', val:'m'}, {label:'Feet (ft)', val:'ft'}, {label:'Inches (in)', val:'inch'}, {label:'Kilometers (km)', val:'km'}, {label:'Yards', val:'yard'}] },
+          { id: 'to', label: 'To Unit', type: 'select', default: 'ft', options: [{label:'Meters (m)', val:'m'}, {label:'Feet (ft)', val:'ft'}, {label:'Inches (in)', val:'inch'}, {label:'Kilometers (km)', val:'km'}, {label:'Yards', val:'yard'}] }
+        ],
+        formulaText: 'Converts input to standardized base SI meter unit, then converts to target dimension.',
+        exec: (vals) => Calculations.convertUnit(Number(vals.val), 'length', vals.from, vals.to)
+      },
+      {
+        id: 'concrete',
+        category: 'Construction',
+        title: 'Concrete & Cement Estimator',
+        icon: 'hammer',
+        desc: 'Estimates cement bags, sand, and aggregate volume required for slabs and foundations.',
+        inputs: [
+          { id: 'len', label: 'Slab Length (Feet)', type: 'number', default: 20, step: 1 },
+          { id: 'wid', label: 'Slab Width (Feet)', type: 'number', default: 15, step: 1 },
+          { id: 'thk', label: 'Thickness (Inches)', type: 'number', default: 5, step: 0.5 }
+        ],
+        formulaText: 'Wet Volume x 1.54 (Dry Factor) applied with standard M20 mix ratio (1:2:4).',
+        exec: (vals) => Calculations.concrete(Number(vals.len), Number(vals.wid), Number(vals.thk), '1:2:4')
+      }
+    ];
+
+    // State
+    let activeCalcId = null;
+    let activeChart = null;
+
+    // Initialize Home Grid
+    function initApp() {
+      renderCategoryFilters();
+      renderCalculatorGrid(calculators);
+      lucide.createIcons();
+    }
+
+    function renderCategoryFilters() {
+      const categories = ['All', ...new Set(calculators.map(c => c.category))];
+      const container = document.getElementById('categoryFilter');
+      container.innerHTML = categories.map(cat => `
+        <button onclick="filterCategory('${cat}')" class="px-3.5 py-1.5 rounded-full font-medium transition text-xs ${cat === 'All' ? 'bg-brand-600 text-white shadow-sm' : 'bg-slate-200/70 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-700'}">
+          ${cat}
+        </button>
+      `).join('');
+    }
+
+    function renderCalculatorGrid(list) {
+      const grid = document.getElementById('calculatorCardsGrid');
+      grid.innerHTML = list.map(c => `
+        <div onclick="openCalculator('${c.id}')" class="group glass-card rounded-2xl p-5 hover:border-brand-500/50 hover:shadow-xl transition-all cursor-pointer flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <div class="w-10 h-10 rounded-xl bg-brand-50 dark:bg-brand-950 flex items-center justify-center text-brand-600 dark:text-brand-400 group-hover:scale-110 transition-transform">
+                <i data-lucide="${c.icon}" class="w-5 h-5"></i>
+              </div>
+              <span class="text-[11px] font-semibold tracking-wider uppercase px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500">${c.category}</span>
+            </div>
+            <h3 class="font-bold text-slate-900 dark:text-white text-base group-hover:text-brand-600 transition-colors">${c.title}</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 line-clamp-2">${c.desc}</p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-xs font-semibold text-brand-600 dark:text-brand-400">
+            <span>Calculate Now</span>
+            <i data-lucide="chevron-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+          </div>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function filterCategory(cat) {
+      const filtered = cat === 'All' ? calculators : calculators.filter(c => c.category === cat);
+      renderCalculatorGrid(filtered);
+    }
+
+    function handleSearch(query) {
+      const dropdown = document.getElementById('searchResults');
+      if (!query.trim()) {
+        dropdown.classList.add('hidden');
+        return;
+      }
+      const matches = calculators.filter(c => 
+        c.title.toLowerCase().includes(query.toLowerCase()) || 
+        c.category.toLowerCase().includes(query.toLowerCase()) ||
+        c.desc.toLowerCase().includes(query.toLowerCase())
+      );
+
+      if (matches.length === 0) {
+        dropdown.innerHTML = `<div class="p-4 text-xs text-slate-500 text-center">No calculators found.</div>`;
+      } else {
+        dropdown.innerHTML = matches.map(c => `
+          <div onclick="openCalculator('${c.id}'); document.getElementById('searchResults').classList.add('hidden');" class="p-3 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer flex items-center gap-3 border-b border-slate-100 dark:border-slate-800 last:border-0">
+            <i data-lucide="${c.icon}" class="w-4 h-4 text-brand-600"></i>
+            <div>
+              <div class="text-xs font-bold text-slate-900 dark:text-white">${c.title}</div>
+              <div class="text-[10px] text-slate-500">${c.category}</div>
+            </div>
+          </div>
+        `).join('');
+      }
+      dropdown.classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    // Switch Views
+    function showHome() {
+      document.getElementById('calculatorView').classList.add('hidden');
+      document.getElementById('homeView').classList.remove('hidden');
+      activeCalcId = null;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openCalculator(id) {
+      activeCalcId = id;
+      const calc = calculators.find(c => c.id === id);
+      if (!calc) return;
+
+      document.getElementById('homeView').classList.add('hidden');
+      document.getElementById('calculatorView').classList.remove('hidden');
+
+      document.getElementById('calcTitle').innerText = calc.title;
+      document.getElementById('calcCategoryBadge').innerText = calc.category;
+      document.getElementById('calcExplanation').innerHTML = `<p>${calc.desc}</p><p class="font-mono text-xs bg-slate-100 dark:bg-slate-800 p-2.5 rounded-lg text-brand-600 dark:text-brand-400 font-semibold">${calc.formulaText}</p>`;
+      
+      const iconWrap = document.getElementById('calcIconWrap');
+      iconWrap.innerHTML = `<i data-lucide="${calc.icon}" class="w-6 h-6"></i>`;
+
+      // Render Dynamic Inputs
+      const formContainer = document.getElementById('calcInputsContainer');
+      formContainer.innerHTML = calc.inputs.map(input => {
+        if (input.type === 'select') {
+          return `
+            <div>
+              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">${input.label}</label>
+              <select id="input_${input.id}" onchange="triggerLiveCalc()" class="w-full px-4 py-2.5 bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500">
+                ${input.options.map(opt => typeof opt === 'object' ? `<option value="${opt.val}" ${opt.val == input.default ? 'selected' : ''}>${opt.label}</option>` : `<option value="${opt}" ${opt == input.default ? 'selected' : ''}>${opt}%</option>`).join('')}
+              </select>
+            </div>
+          `;
+        }
+        return `
+          <div>
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">${input.label}</label>
+            <input 
+              type="${input.type}" 
+              id="input_${input.id}" 
+              value="${input.default}" 
+              step="${input.step || 'any'}"
+              oninput="triggerLiveCalc()" 
+              class="w-full px-4 py-2.5 bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500 transition"
+            />
+          </div>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+      triggerLiveCalc();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function triggerLiveCalc() {
+      const calc = calculators.find(c => c.id === activeCalcId);
+      if (!calc) return;
+
+      const values = {};
+      calc.inputs.forEach(inp => {
+        const el = document.getElementById('input_' + inp.id);
+        if (el) values[inp.id] = el.value;
+      });
+
+      const result = calc.exec(values);
+      renderResults(result);
+    }
+
+    function renderResults(res) {
+      const mainOut = document.getElementById('mainOutputValue');
+      const breakdown = document.getElementById('breakdownContainer');
+      const chartWrapper = document.getElementById('chartWrapper');
+
+      if (!res) {
+        mainOut.innerText = 'Invalid Input';
+        mainOut.className = 'text-2xl font-bold text-rose-500 mt-1';
+        breakdown.innerHTML = '<div class="col-span-2 text-xs text-rose-500">Please provide valid positive numbers.</div>';
+        if (activeChart) activeChart.destroy();
+        chartWrapper.classList.add('hidden');
+        return;
+      }
+
+      mainOut.className = 'text-4xl sm:text-5xl font-extrabold text-brand-600 dark:text-brand-400 mt-1 tracking-tight';
+      mainOut.innerText = typeof res.main === 'number' ? '₹' + res.main.toLocaleString('en-IN') : res.main;
+
+      breakdown.innerHTML = res.breakdown.map(item => `
+        <div class="p-3 bg-slate-100/70 dark:bg-slate-900/70 rounded-xl">
+          <div class="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">${item.label}</div>
+          <div class="text-sm font-bold text-slate-900 dark:text-white mt-0.5">${item.value}</div>
+        </div>
+      `).join('');
+
+      // Render Chart if available
+      if (res.chart) {
+        chartWrapper.classList.remove('hidden');
+        const ctx = document.getElementById('calcChart').getContext('2d');
+        if (activeChart) activeChart.destroy();
+        activeChart = new Chart(ctx, {
+          type: 'doughnut',
+          data: {
+            labels: res.chart.labels,
+            datasets: [{
+              data: res.chart.data,
+              backgroundColor: ['#4f46e5', '#38bdf8', '#fbbf24', '#34d399'],
+              borderWidth: 0
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                position: 'bottom',
+                labels: { boxWidth: 10, font: { size: 10, family: 'Plus Jakarta Sans' } }
+              }
+            }
+          }
+        });
+      } else {
+        if (activeChart) activeChart.destroy();
+        chartWrapper.classList.add('hidden');
+      }
+    }
+
+    function resetCalculator() {
+      const calc = calculators.find(c => c.id === activeCalcId);
+      if (!calc) return;
+      calc.inputs.forEach(inp => {
+        const el = document.getElementById('input_' + inp.id);
+        if (el) el.value = inp.default;
+      });
+      triggerLiveCalc();
+    }
+
+    function copyShareLink() {
+      navigator.clipboard.writeText(window.location.href);
+      alert('Calculator link copied to clipboard!');
+    }
+
+    function toggleDarkMode() {
+      document.documentElement.classList.toggle('dark');
+    }
+
+    // Run on Load
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+  </html>
